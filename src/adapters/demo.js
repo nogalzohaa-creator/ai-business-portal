@@ -78,8 +78,18 @@ export class DemoAdapter {
   async getCompany(idOrName) {
     const d = await this._data();
     const s = String(idOrName).toLowerCase();
+    const norm = (x) => String(x).toLowerCase().replace(/[«»"'’]/g, ' ').replace(/\s+/g, ' ').trim();
+    const ns = norm(idOrName);
     return d.companies.find((c) => c.id === idOrName)
       || d.companies.find((c) => c.name.toLowerCase().includes(s))
+      || d.companies.find((c) => norm(c.name).includes(ns))
+      // токенний пошук: усі слова запиту присутні в назві ("ТОВ Будінвест Плюс" → «Будінвест Плюс»)
+      || d.companies.find((c) => {
+        const name = norm(c.name);
+        const legal = ['тов', 'фоп', 'пп', 'прат', 'кп', 'ат'];
+        const tokens = ns.split(' ').filter((t) => t.length > 1 && !legal.includes(t));
+        return tokens.length > 0 && tokens.every((t) => name.includes(t));
+      })
       || null;
   }
 

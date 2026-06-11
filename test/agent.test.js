@@ -145,3 +145,14 @@ describe('extractAiText (нормалізація відповідей Workers A
     expect(extractAiText(null)).toBe('');
   });
 });
+
+describe('нечіткий пошук компаній', () => {
+  it('знаходить компанію попри лапки та форму власності', async () => {
+    const adapter = new DemoAdapter(makeKv());
+    const c1 = await adapter.getCompany('ТОВ Будінвест Плюс');
+    expect(c1?.name).toContain('Будінвест');
+    const c2 = await adapter.getCompany('будінвест плюс');
+    expect(c2?.name).toContain('Будінвест');
+    expect(await adapter.getCompany('Неіснуюча Фірма')).toBeNull();
+  });
+});
