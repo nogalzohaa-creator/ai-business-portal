@@ -132,3 +132,16 @@ describe('runAgent (повний цикл з фейковою LLM)', () => {
     expect(r.reply).toContain('ліміт');
   });
 });
+
+describe('extractAiText (нормалізація відповідей Workers AI)', () => {
+  it('обробляє всі відомі формати', async () => {
+    const { extractAiText } = await import('../src/agent/llm.js');
+    expect(extractAiText('текст')).toBe('текст');
+    expect(extractAiText({ response: 'текст' })).toBe('текст');
+    expect(extractAiText({ response: { reply: 'ок' } })).toBe('{"reply":"ок"}');
+    expect(extractAiText({ choices: [{ message: { content: 'текст' } }] })).toBe('текст');
+    expect(extractAiText({ choices: [{ message: { content: [{ text: 'а' }, { text: 'б' }] } }] })).toBe('аб');
+    expect(extractAiText({ result: { response: 'текст' } })).toBe('текст');
+    expect(extractAiText(null)).toBe('');
+  });
+});

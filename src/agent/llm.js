@@ -46,8 +46,27 @@ export async function chatCompletion(env, messages, overrideModel) {
       temperature: 0.2,
       max_tokens: 1200,
     });
-    return out.response || '';
+    return extractAiText(out);
   }
 
   throw new Error('LLM не налаштовано: потрібен binding AI (Workers AI) або OPENAI_API_KEY');
+}
+
+// Різні моделі Workers AI повертають різні формати відповіді —
+// нормалізуємо все до рядка.
+export function extractAiText(out) {
+  if (out == null) return '';
+  if (typeof out === 'string') return out;
+  const r = out.response;
+  if (typeof r === 'string') return r;
+  if (r != null && typeof r === 'object') return JSON.stringify(r);
+  const choice = out.choices?.[0];
+  const content = choice?.message?.content ?? choice?.text;
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map((c) => (typeof c === 'string' ? c : c?.text || '')).join('');
+  }
+  if (typeof out.result === 'string') return out.result;
+  if (typeof out.result?.response === 'string') return out.result.response;
+  return JSON.stringify(out);
 }

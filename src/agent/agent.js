@@ -32,6 +32,7 @@ ${toolsDescription()}
 
 // Витягає перший повний JSON-обʼєкт з тексту (модель може додати зайве).
 export function extractJson(text) {
+  if (typeof text !== 'string') text = text == null ? '' : String(text);
   if (!text) return null;
   const cleaned = text.replace(/```(?:json)?/gi, '').trim();
   const start = cleaned.indexOf('{');
@@ -74,7 +75,7 @@ export async function runAgent({ env, adapter, history, model }) {
   const steps = [];
 
   for (let i = 0; i < MAX_STEPS; i++) {
-    const raw = await chatCompletion(env, messages, model);
+    const raw = String((await chatCompletion(env, messages, model)) ?? '');
     const parsed = extractJson(raw);
 
     if (!parsed) {
