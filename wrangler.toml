@@ -1,0 +1,21 @@
+name = "ai-business-portal"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+
+# Workers AI — вбудована LLM від Cloudflare (безкоштовний тариф є на всіх акаунтах)
+[ai]
+binding = "AI"
+
+# KV-сховище для даних демо-CRM, документів та налаштувань
+[[kv_namespaces]]
+binding = "DB"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Змінні середовища (необовʼязкові):
+#   ACCESS_CODE      — код доступу до порталу (якщо порожньо — доступ відкритий)
+#   OPENAI_API_KEY   — ключ OpenAI-сумісного API (якщо хочете GPT замість Workers AI)
+#   OPENAI_BASE_URL  — напр. https://api.openai.com/v1
+#   OPENAI_MODEL     — напр. gpt-4o-mini
+# Секрети додавайте через: wrangler secret put OPENAI_API_KEY
+[vars]
+# ACCESS_CODE = ""

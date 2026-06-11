@@ -1,0 +1,13 @@
+{
+  "name": "ai-business-portal",
+  "version": "1.0.0",
+  "description": "Бізнес-портал з AI-агентом: CRM, 1С, рахунки, акти, платіжки на ЗП (Cloudflare Workers)",
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.js",
+    "test": "bun scripts/build.js && bun test",
+    "dev": "bun scripts/build.js && wrangler dev",
+    "deploy": "bun scripts/build.js && wrangler deploy"
+  },
+  "license": "MIT"
+}

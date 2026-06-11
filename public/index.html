@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>БізнесПортал · AI-асистент для CRM, документів та зарплати</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+<div id="login-overlay" class="hidden">
+  <div class="login-card">
+    <div class="brand-mark">БП</div>
+    <h2>Бізнес­Портал</h2>
+    <p>Введіть код доступу, щоб продовжити</p>
+    <input id="login-code" type="password" placeholder="Код доступу" autocomplete="off">
+    <button id="login-btn" class="btn primary">Увійти</button>
+    <div id="login-error" class="login-error"></div>
+  </div>
+</div>
+
+<aside class="sidebar">
+  <div class="brand"><span class="brand-mark">БП</span><span class="brand-name">Бізнес­Портал</span></div>
+  <nav>
+    <a href="#dashboard" class="nav-link" data-view="dashboard">◫ Дашборд</a>
+    <a href="#agent" class="nav-link" data-view="agent">✦ AI-агент</a>
+    <a href="#crm" class="nav-link" data-view="crm">▤ CRM</a>
+    <a href="#documents" class="nav-link" data-view="documents">⎙ Документи</a>
+    <a href="#payroll" class="nav-link" data-view="payroll">₴ Зарплата</a>
+    <a href="#integrations" class="nav-link" data-view="integrations">⇄ Інтеграції</a>
+  </nav>
+  <div class="sidebar-foot">
+    <div id="mode-badge" class="mode-badge">демо-режим</div>
+    <div id="llm-badge" class="llm-badge"></div>
+  </div>
+</aside>
+
+<main id="main">
+  <!-- Дашборд -->
+  <section id="view-dashboard" class="view">
+    <header class="view-head"><h1>Дашборд</h1><p id="dash-company" class="muted"></p></header>
+    <div class="stat-grid" id="dash-stats"></div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Останні документи</h3>
+        <div id="dash-docs"></div>
+      </div>
+      <div class="panel accent-panel">
+        <h3>✦ Спробуйте AI-агента</h3>
+        <p class="muted">Агент має доступ до CRM і вміє виконувати дії. Наприклад:</p>
+        <ul class="example-list">
+          <li>«Випиши рахунок ТОВ Будінвест Плюс за ІТ-підтримку за червень»</li>
+          <li>«Сформуй акт виконаних робіт для ФОП Мельник: 10 годин консультацій»</li>
+          <li>«Підготуй платіжки на зарплату за червень 2026»</li>
+          <li>«Скільки ми виставили рахунків цього місяця і на яку суму?»</li>
+        </ul>
+        <button class="btn primary" onclick="location.hash='agent'">Відкрити чат з агентом →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI-агент -->
+  <section id="view-agent" class="view">
+    <header class="view-head"><h1>AI-агент</h1><p class="muted">Виконує задачі в CRM: рахунки, акти, платіжки, пошук та створення контрагентів</p></header>
+    <div class="chat-wrap">
+      <div id="chat-log" class="chat-log">
+        <div class="msg agent">
+          <div class="msg-body">Вітаю! 👋 Я AI-асистент вашої компанії. Я підключений до CRM і можу:
+            <ul>
+              <li>📄 виписати <b>рахунок</b> чи сформувати <b>акт виконаних робіт</b></li>
+              <li>₴ підготувати <b>платіжки на зарплату</b> (з ПДФО, ВЗ та ЄСВ)</li>
+              <li>🔎 знайти або створити <b>контрагента</b>, показати прайс чи документи</li>
+            </ul>
+            Напишіть задачу своїми словами — я все зроблю.</div>
+        </div>
+      </div>
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button class="chip">Випиши рахунок ТОВ «Будінвест Плюс» за ІТ-підтримку (місяць)</button>
+        <button class="chip">Сформуй акт для ФОП Мельник: 5 годин консультацій</button>
+        <button class="chip">Підготуй платіжки на зарплату за червень 2026</button>
+        <button class="chip">Покажи всіх контрагентів</button>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" placeholder="Опишіть задачу, напр.: випиши рахунок компанії X за послугу Y…" autocomplete="off">
+        <button class="btn primary" id="chat-send">Надіслати</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CRM -->
+  <section id="view-crm" class="view">
+    <header class="view-head"><h1>CRM</h1><p class="muted">Контрагенти, працівники та прайс — з вашої CRM, 1С або демо-бази</p></header>
+    <div class="tabs">
+      <button class="tab active" data-tab="companies">Контрагенти</button>
+      <button class="tab" data-tab="employees">Працівники</button>
+      <button class="tab" data-tab="products">Прайс</button>
+    </div>
+    <div id="tab-companies" class="tab-content">
+      <div class="toolbar">
+        <input id="company-search" placeholder="Пошук за назвою чи ЄДРПОУ…">
+        <button class="btn" id="company-add-btn">+ Додати контрагента</button>
+      </div>
+      <div id="companies-table"></div>
+    </div>
+    <div id="tab-employees" class="tab-content hidden">
+      <div class="toolbar"><span></span><button class="btn" id="employee-add-btn">+ Додати працівника</button></div>
+      <div id="employees-table"></div>
+    </div>
+    <div id="tab-products" class="tab-content hidden">
+      <div id="products-table"></div>
+    </div>
+  </section>
+
+  <!-- Документи -->
+  <section id="view-documents" class="view">
+    <header class="view-head"><h1>Документи</h1><p class="muted">Рахунки-фактури та акти виконаних робіт</p></header>
+    <div class="toolbar">
+      <select id="doc-filter">
+        <option value="">Всі документи</option>
+        <option value="invoice">Рахунки</option>
+        <option value="act">Акти</option>
+      </select>
+      <span class="toolbar-spacer"></span>
+      <button class="btn" id="doc-new-invoice">+ Новий рахунок</button>
+      <button class="btn" id="doc-new-act">+ Новий акт</button>
+    </div>
+    <div id="documents-table"></div>
+  </section>
+
+  <!-- Зарплата -->
+  <section id="view-payroll" class="view">
+    <header class="view-head"><h1>Зарплата</h1><p class="muted">Відомості та платіжні доручення: виплати, ПДФО 18%, ВЗ 5%, ЄСВ 22%</p></header>
+    <div class="toolbar">
+      <input id="payroll-period" placeholder="Період, напр.: червень 2026">
+      <button class="btn primary" id="payroll-run">Сформувати відомість і платіжки</button>
+    </div>
+    <div id="payroll-table"></div>
+  </section>
+
+  <!-- Інтеграції -->
+  <section id="view-integrations" class="view">
+    <header class="view-head"><h1>Інтеграції</h1><p class="muted">Підключіть власну CRM, 1С або працюйте в демо-режимі</p></header>
+    <div class="panel">
+      <h3>Джерело даних</h3>
+      <div class="radio-row">
+        <label><input type="radio" name="mode" value="demo"> <b>Демо-режим</b> — вбудована CRM з тестовими даними (для ознайомлення)</label>
+        <label><input type="radio" name="mode" value="rest"> <b>Власна CRM (REST API)</b> — підключення індивідуальної CRM за стандартним контрактом</label>
+        <label><input type="radio" name="mode" value="odata1c"> <b>1С / BAS (OData)</b> — підключення до 1С:Підприємство через стандартний інтерфейс OData</label>
+      </div>
+      <div id="rest-config" class="config-block hidden">
+        <h4>Налаштування REST CRM</h4>
+        <input id="rest-baseUrl" placeholder="Base URL, напр.: https://crm.example.com/api">
+        <input id="rest-apiToken" placeholder="API токен (Bearer)">
+        <p class="muted small">Контракт API описано в документації репозиторію (docs/CRM_API_CONTRACT.md). Якщо ваша CRM не реалізує якийсь ендпоїнт — портал автоматично використовує внутрішнє сховище.</p>
+      </div>
+      <div id="odata-config" class="config-block hidden">
+        <h4>Налаштування 1С OData</h4>
+        <input id="odata-baseUrl" placeholder="URL, напр.: https://server/base/odata/standard.odata">
+        <input id="odata-username" placeholder="Логін користувача 1С">
+        <input id="odata-password" type="password" placeholder="Пароль">
+        <p class="muted small">У 1С має бути увімкнено стандартний інтерфейс OData та опубліковано базу на веб-сервері. Назви довідників налаштовуються у файлі конфігурації (див. документацію).</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="integration-test">Перевірити зʼєднання</button>
+        <button class="btn primary" id="integration-save">Зберегти</button>
+        <span id="integration-status" class="muted"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Моя компанія (реквізити для документів)</h3>
+      <div class="form-grid" id="mycompany-form">
+        <input data-f="name" placeholder="Назва компанії">
+        <input data-f="edrpou" placeholder="ЄДРПОУ / РНОКПП">
+        <input data-f="iban" placeholder="IBAN">
+        <input data-f="bank" placeholder="Банк">
+        <input data-f="address" placeholder="Адреса">
+        <input data-f="director" placeholder="Керівник (ПІБ)">
+        <input data-f="vatStatus" placeholder="Податковий статус, напр.: платник ЄП 3 група, без ПДВ">
+      </div>
+      <div class="toolbar"><button class="btn primary" id="mycompany-save">Зберегти реквізити</button><span id="mycompany-status" class="muted"></span></div>
+    </div>
+    <div class="panel">
+      <h3>Демо-дані</h3>
+      <p class="muted">Скинути базу до початкових демо-даних (контрагенти, працівники, прайс).</p>
+      <button class="btn danger" id="demo-reset">Скинути демо-дані</button>
+    </div>
+  </section>
+</main>
+
+<!-- Модальне вікно -->
+<div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
