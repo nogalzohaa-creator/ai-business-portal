@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   rest: { baseUrl: '', apiToken: '' },
   odata1c: { baseUrl: '', username: '', password: '', entities: {} },
   accounting: { provider: '', note: '' }, // довідково: який фін-сервіс підключено
+  aiModel: '', // override моделі Workers AI (порожньо = модель за замовчуванням)
 };
 
 export async function loadSettings(kv) {

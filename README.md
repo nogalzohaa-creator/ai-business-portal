@@ -125,7 +125,7 @@ Wrangler видасть URL виду `https://ai-business-portal.<ваш-суб�
 binding = "AI"
 ```
 
-Модель за замовчуванням — `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. Замінити можна змінною `WORKERS_AI_MODEL` у `[vars]`.
+Модель за замовчуванням — `@cf/mistralai/mistral-small-3.1-24b-instruct` (добре працює з українською). Замінити можна без передеплою — поле «Модель Workers AI» на сторінці «Інтеграції», або змінною `WORKERS_AI_MODEL` у `[vars]`.
 
 ### Варіант 2: OpenAI / будь-який OpenAI-сумісний API (краща якість)
 

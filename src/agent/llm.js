@@ -2,21 +2,21 @@
 //  1) Workers AI (за замовчуванням, без зовнішніх ключів — binding AI у wrangler.toml)
 //  2) Будь-який OpenAI-сумісний API (OPENAI_API_KEY / OPENAI_BASE_URL / OPENAI_MODEL)
 
-const WORKERS_AI_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+const WORKERS_AI_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
 
-export function getProviderInfo(env) {
+export function getProviderInfo(env, overrideModel) {
   if (env.OPENAI_API_KEY) {
     return { provider: 'openai-compatible', model: env.OPENAI_MODEL || 'gpt-4o-mini' };
   }
   if (env.AI) {
-    return { provider: 'workers-ai', model: env.WORKERS_AI_MODEL || WORKERS_AI_MODEL };
+    return { provider: 'workers-ai', model: overrideModel || env.WORKERS_AI_MODEL || WORKERS_AI_MODEL };
   }
   return { provider: 'none', model: null };
 }
 
 // messages: [{role:'system'|'user'|'assistant', content:'...'}] -> текст відповіді
-export async function chatCompletion(env, messages) {
-  const info = getProviderInfo(env);
+export async function chatCompletion(env, messages, overrideModel) {
+  const info = getProviderInfo(env, overrideModel);
   if (info.provider === 'openai-compatible') {
     const baseUrl = (env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
     const res = await fetch(`${baseUrl}/chat/completions`, {

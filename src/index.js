@@ -74,7 +74,7 @@ async function route(request, env) {
   if (method === 'GET' && path === '/api/state') {
     return json({
       mode: settings.mode,
-      llm: getProviderInfo(env),
+      llm: getProviderInfo(env, settings.aiModel),
       myCompany: await adapter.getMyCompany(),
       accessProtected: Boolean(env.ACCESS_CODE),
     });
@@ -187,7 +187,7 @@ async function route(request, env) {
     const body = await request.json();
     const history = Array.isArray(body?.messages) ? body.messages : [];
     if (!history.length) return err('Порожнє повідомлення');
-    const result = await runAgent({ env, adapter, history });
+    const result = await runAgent({ env, adapter, history, model: settings.aiModel });
     return json(result);
   }
 

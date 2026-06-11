@@ -65,7 +65,7 @@ export function extractJson(text) {
 
 // history: [{role:'user'|'assistant', content}] — діалог з фронтенду.
 // Повертає { reply, steps: [{tool, args, ok, result|error}] }
-export async function runAgent({ env, adapter, history }) {
+export async function runAgent({ env, adapter, history, model }) {
   const myCompany = await adapter.getMyCompany().catch(() => null);
   const messages = [
     { role: 'system', content: systemPrompt(myCompany) },
@@ -74,7 +74,7 @@ export async function runAgent({ env, adapter, history }) {
   const steps = [];
 
   for (let i = 0; i < MAX_STEPS; i++) {
-    const raw = await chatCompletion(env, messages);
+    const raw = await chatCompletion(env, messages, model);
     const parsed = extractJson(raw);
 
     if (!parsed) {

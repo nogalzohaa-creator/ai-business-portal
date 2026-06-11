@@ -160,6 +160,11 @@
         <input id="odata-password" type="password" placeholder="Пароль">
         <p class="muted small">У 1С має бути увімкнено стандартний інтерфейс OData та опубліковано базу на веб-сервері. Назви довідників налаштовуються у файлі конфігурації (див. документацію).</p>
       </div>
+      <div class="config-block">
+        <h4>AI-модель (Workers AI)</h4>
+        <input id="ai-model" placeholder="Порожньо = @cf/mistralai/mistral-small-3.1-24b-instruct">
+        <p class="muted small">Назва моделі з каталогу Cloudflare Workers AI. Якщо в Cloudflare задано OPENAI_API_KEY — використовується зовнішній API і це поле ігнорується.</p>
+      </div>
       <div class="toolbar">
         <button class="btn" id="integration-test">Перевірити зʼєднання</button>
         <button class="btn primary" id="integration-save">Зберегти</button>

@@ -333,6 +333,7 @@
       $('#odata-baseUrl').value = s.odata1c.baseUrl || '';
       $('#odata-username').value = s.odata1c.username || '';
       $('#odata-password').value = s.odata1c.password || '';
+      $('#ai-model').value = s.aiModel || '';
       syncConfigBlocks();
     });
     api('/api/state').then(function (st) {
@@ -357,6 +358,7 @@
         username: $('#odata-username').value.trim(),
         password: $('#odata-password').value,
       },
+      aiModel: $('#ai-model').value.trim(),
     };
   }
   $('#integration-save').addEventListener('click', function () {
